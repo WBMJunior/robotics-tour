@@ -83,7 +83,7 @@ h1{margin:0;font-size:var(--t-2xl);line-height:1.1;color:var(--ink);font-weight:
 .btn.back[disabled]{visibility:hidden}
 
 .stage{position:relative;min-width:0;min-height:0;background:var(--wash);container-type:size}
-.stage-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--s6)}
+.stage-in{position:absolute;inset:0;z-index:1;background:var(--wash);display:flex;align-items:center;justify-content:center;padding:var(--s6)}
 .stage.has-sw .stage-in{padding-top:calc(var(--s6) + var(--s7))}
 .stage img.fit{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
 img.zoomable{cursor:zoom-in}
@@ -92,13 +92,15 @@ img.zoomable{cursor:zoom-in}
 .viewsw button{height:42px;min-width:96px;padding:0 var(--s4);border:0;border-radius:var(--r1);background:transparent;font-size:var(--t-sm);font-weight:700;color:var(--muted)}
 .viewsw button[aria-pressed="true"]{background:var(--navy);color:var(--paper)}
 .v3d{position:absolute;inset:0;z-index:2;background:var(--paper);overflow:hidden}
-/* Every viewer in the pool keeps full size (hidden ones too) so its 3D canvas is ready when shown.
+/* Viewers waiting their turn are never hidden, only covered: the one on screen sits on top, and
+   when no step is showing the whole pool sits under the stage. Browsers slow or pause drawing in
+   hidden cross-site frames (Safari most of all), which left the next step stuck on "Loading".
    The frame runs --clip px past the bottom edge: that hides VEX's own step toolbar, so the tour's
    Back/Next are the only step controls. Drag, zoom and the full-screen button still work. */
-.v3d{--clip:104px}
-.v3d.off{visibility:hidden;pointer-events:none}
-.v3d iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--clip));border:0;visibility:hidden;z-index:1}
-.v3d iframe.on{visibility:visible;z-index:2}
+.v3d{--clip:124px}
+.v3d.off{z-index:0;pointer-events:none}
+.v3d iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--clip));border:0;z-index:1;pointer-events:none}
+.v3d iframe.on{z-index:2;pointer-events:auto}
 .v3d p{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:var(--t-md);color:var(--muted)}
 .chip{display:inline-block;font-size:var(--t-sm);font-weight:700;line-height:1;padding:6px var(--s2);border-radius:var(--r1);vertical-align:2px;margin-right:var(--s2)}
 .chip.ok{color:var(--ok);background:var(--ok-wash);border:1px solid #bfdca9}
