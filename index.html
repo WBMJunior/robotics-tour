@@ -745,14 +745,18 @@ function v3dQueue(){
   });
   return q;
 }
-/* A small pool of viewers: the one on screen plus the next two in the tour, each loaded once.
-   VEX's viewer can't be told to change steps, so each step is its own viewer, warmed up early. */
+/* A small pool of viewers: the one on screen, the next two in the tour and the one just before it,
+   each loaded once. VEX's viewer can't be told to change steps, so each step is its own viewer,
+   warmed up early. VEX loads its model inside the browser's drawing loop, so waiting viewers must
+   stay on screen (covered, see .v3d): a hidden frame gets no drawing time and never finishes. */
 const POOL = 3;
 function pool3d(current){
   const box = $("#v3d"), q = v3dQueue(), ph = mem().phase === "chk" ? "chk" : (S[state.i].step ? "how" : "");
   let at = q.findIndex(e => e.i > state.i || (e.i === state.i && (e.ph === ph || e.ph === "")));
   if (at < 0) at = q.length;
+  const back = at > 0 ? q[at - 1 - (current && q[at - 1].url === current ? 1 : 0)] : null;
   const want = [current, ...q.slice(at, at + POOL).map(e => e.url)].filter((u, k, a) => u && a.indexOf(u) === k).slice(0, POOL);
+  if (back && !want.includes(back.url)) want.push(back.url);
   box.querySelectorAll("iframe").forEach(f => { if (!want.includes(f.dataset.src)) f.remove(); });
   want.forEach(u => { if (![...box.querySelectorAll("iframe")].some(f => f.dataset.src === u)){
     const f = document.createElement("iframe"); f.title = "VEX 3D build instructions"; f.allow = "fullscreen";
